@@ -1,0 +1,13 @@
+# Optional: let secscan-operator (github.com/vladyslav-krutii/secscan-operator)
+# call the API. Add to an overlay with
+#   components: [../../components/operator-access]
+# or deploy k8s/overlays/kind-operator.
+#
+# Only the network gate is opened, and only for the operator's pods. Nothing
+# else changes: the SSRF guard, the rate limit (keyed on the operator pod's
+# IP; X-Forwarded-For is still not trusted) and the egress policy stay as
+# they are. The operator uses the public /scan API like any other client.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - networkpolicy.yaml

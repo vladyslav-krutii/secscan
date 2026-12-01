@@ -32,8 +32,11 @@ k8s/
 ├── namespace/            # Namespace with Pod Security Admission "restricted" (enforce)
 ├── base/                 # SA (no token), Deployment, Service, PDB, NetworkPolicies
 ├── overlays/kind/        # pins the image to the digest CI signed
+├── overlays/kind-operator/ # kind + network access for secscan-operator
 ├── policy/               # Kyverno NamespacedImageValidatingPolicy (apply first)
-└── components/ingress/   # optional: Ingress + allow only ingress-nginx + trusted proxy
+└── components/
+    ├── ingress/          # optional: Ingress + allow only ingress-nginx + trusted proxy
+    └── operator-access/  # optional: allow only secscan-operator's pods on 8000
 ```
 
 | Layer | What | Why |
@@ -51,6 +54,17 @@ inside the pod's own network namespace, not over the pod network, so
 NetworkPolicy never sees it. Probes come from the node, which Calico always
 allows. With an ingress controller, `k8s/components/ingress` admits only the
 ingress-nginx pods on 8000 and only then trusts `X-Forwarded-For`.
+
+**secscan-operator.** [secscan-operator](https://github.com/vladyslav-krutii/secscan-operator)
+calls this API from inside the cluster (`HeaderScan` resources). Its access
+is a separate, opt-in component, `k8s/components/operator-access`: one
+NetworkPolicy admitting **only** the operator's controller pods (namespace
+`secscan-operator-system` AND its pod labels) on 8000. Nothing else changes:
+the SSRF guard, the rate limit (keyed on the operator pod's IP;
+`X-Forwarded-For` is still not trusted) and the egress policy stay as they
+are, and a private target is still refused - the operator reports that as
+its `BlockedByPolicy` condition. Deploy with
+`make k8s-deploy K8S_OVERLAY=k8s/overlays/kind-operator`.
 
 **Proof** (`scripts/k8s-verify.sh`, on the kind lab cluster with Calico and
 Kyverno 1.20, 2026-11-21):

@@ -1,0 +1,13 @@
+# The kind overlay (same signed digest) plus network access for
+# secscan-operator. Used by the operator's lab deployment and e2e test:
+#   make k8s-deploy K8S_OVERLAY=k8s/overlays/kind-operator
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Needed here, not only in base: objects added at this level (the
+# component's NetworkPolicy) would otherwise land in "default" - where they
+# protect nothing. Found when the operator could not reach SecScan.
+namespace: secscan
+resources:
+  - ../kind
+components:
+  - ../../components/operator-access

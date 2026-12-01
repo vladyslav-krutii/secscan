@@ -944,3 +944,43 @@ python:3.12-slim` повертає той самий digest, що в Dockerfile,
 **Документація.**
 - https://docs.docker.com/reference/cli/docker/buildx/imagetools/inspect/
 - https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts
+
+## Доступ для secscan-operator (`k8s/components/operator-access`)
+
+**Що.**
+- Новий опційний kustomize-компонент `k8s/components/operator-access`:
+  одна NetworkPolicy, що впускає на порт 8000 **лише** поди контролера
+  secscan-operator (namespace `secscan-operator-system` І мітки поду в
+  одному елементі `from` — тобто обидві умови разом).
+- Оверлей `k8s/overlays/kind-operator` = `kind` (той самий підписаний
+  digest) + цей компонент. Деплой:
+  `make k8s-deploy K8S_OVERLAY=k8s/overlays/kind-operator`.
+- SSRF-guard, rate limit, egress-політика, PSA, Kyverno — без змін.
+  `TRUSTED_PROXIES` не чіпаємо: ліміт рахується за IP поду оператора.
+
+**Навіщо.** Третій проєкт (оператор) викликає `/scan` з кластера. У базі
+`default-deny-all` без жодного ingress-правила — це правильно, тож доступ
+відкривається окремим, явним і найвужчим правилом, а не послабленням бази.
+
+**Помилка, знайдена живцем.** Перша версія оверлею не мала
+`namespace: secscan`. `namespace` з `base` діє лише на ресурси бази, а
+NetworkPolicy, додана компонентом на рівні оверлею, потрапила в namespace
+`default`, де вона нічого не захищає і нічого не відкриває. `kubectl apply`
+писав «created/unchanged», а оператор отримував тайм-аут. Знайшов через
+`kubectl get netpol -A`. Виправлення — `namespace: secscan` в оверлеї.
+
+**Питання.**
+- *Чому namespaceSelector і podSelector в одному елементі `from`, а не в
+  двох?* — В одному елементі це AND (поди з такими мітками в такому
+  namespace). У двох окремих — OR: будь-який под у namespace оператора
+  АБО под з такими мітками в namespace самого SecScan.
+- *Чи не послаблює це SecScan?* — Відкрито лише мережевий доступ для одного
+  клієнта. Захисти, що вирішують, *що* сканувати (SSRF-guard) і *як часто*
+  (rate limit), ті самі; приватну ціль оператор отримує як відмову.
+- *Чому NetworkPolicy потрапила не в той namespace?* — Трансформер
+  `namespace` у kustomization застосовується до ресурсів *цього* рівня;
+  компоненти й ресурси оверлею його не успадковують від бази.
+
+**Документація.**
+- https://kubernetes.io/docs/concepts/services-networking/network-policies/#behavior-of-to-and-from-selectors
+- https://kubectl.docs.kubernetes.io/guides/config_management/components/

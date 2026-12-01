@@ -1,0 +1,23 @@
+# Ingress to the API only from the secscan-operator controller pods.
+# namespaceSelector + podSelector in ONE element = both must match.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: secscan-ingress-from-operator
+spec:
+  podSelector:
+    matchLabels:
+      app: secscan
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: secscan-operator-system
+          podSelector:
+            matchLabels:
+              control-plane: controller-manager
+              app.kubernetes.io/name: secscan-operator
+      ports:
+        - protocol: TCP
+          port: 8000
