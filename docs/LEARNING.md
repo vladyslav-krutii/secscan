@@ -984,3 +984,19 @@ NetworkPolicy, додана компонентом на рівні оверле�
 **Документація.**
 - https://kubernetes.io/docs/concepts/services-networking/network-policies/#behavior-of-to-and-from-selectors
 - https://kubectl.docs.kubernetes.io/guides/config_management/components/
+
+## README: розділ «Part of a system»
+
+**Що.** У README додано таблицю трьох репозиторіїв (SecScan,
+secscan-operator, k8s-attack-defense-lab) з роллю кожного і посиланням на
+діаграму системи в README оператора; пояснено, як оператор потрапляє до
+API (опційний `k8s/components/operator-access`) і як відмова SSRF-guard
+стає умовою `BlockedByPolicy` в операторі.
+
+**Навіщо.** Три проєкти мають читатися як одна система: рецензент, що
+відкрив будь-який з них, за один клік бачить два інші і як вони пов'язані.
+
+**Питання.**
+- *Як SecScan і оператор ділять відповідальність?* — SecScan вирішує,
+  *що* можна сканувати (SSRF-guard) і *як часто* (rate limit); оператор лише
+  планує сканування і показує результат у Kubernetes.

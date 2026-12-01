@@ -25,6 +25,23 @@ fails. Every control has a test, a CI gate or a verify script as evidence.
 | **Observability** | Prometheus metrics for scans, latency and every refusal (429/503/504/SSRF); auto-provisioned Grafana dashboards; JSON logs | screenshots below |
 | **Risk management** | STRIDE threat model with control → evidence; time-boxed accepted risks with expiry dates | [THREAT_MODEL.md](docs/THREAT_MODEL.md), [SECURITY.md](SECURITY.md#accepted-risks) |
 
+## Part of a system
+
+SecScan is one of three repositories that work together:
+
+| Repo | Role |
+|---|---|
+| [secscan](https://github.com/vladyslav-krutii/secscan) | FastAPI scanner API: grades headers A–F, SSRF guard, rate limit, signed image |
+| [secscan-operator](https://github.com/vladyslav-krutii/secscan-operator) | Kubernetes operator: `HeaderScan` CRD, Ingress discovery, metrics and alerts; calls SecScan only through its public API |
+| [k8s-attack-defense-lab](https://github.com/vladyslav-krutii/k8s-attack-defense-lab) | kind + Calico + PSA + Kyverno + Falco + Prometheus/Grafana: the cluster both run in |
+
+System diagram: [secscan-operator README](https://github.com/vladyslav-krutii/secscan-operator#the-system).
+
+In the cluster, only the operator's pods may reach the API
+([`k8s/components/operator-access`](k8s/components/operator-access), opt-in);
+a private target the operator asks about is refused here and shows up there
+as the `BlockedByPolicy` condition.
+
 ## Architecture
 
 ```mermaid
