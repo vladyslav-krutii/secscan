@@ -54,7 +54,8 @@ network are fine from GitHub's runners.
 
 - `starlette.testclient` with `httpx` is deprecated (use `httpx2`); tests
   still pass.
-- Python 3.13 base image (Dependabot #19, open) and 3.15 (closed #13): a
+- Python 3.13 base image (#19, which Dependabot closed by itself after the
+  digest bump) and 3.15 (closed #13): a
   minor-version upgrade, not maintenance; decide separately.
 - Maintenance check 2026-11-22: CI and Docs links green on `main`; no open
   Dependabot PRs; 0 open code-scanning alerts. Dependabot *alerts*
