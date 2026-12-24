@@ -7,4 +7,4 @@ resources:
   - ../../base
 images:
   - name: ghcr.io/vladyslav-krutii/secscan
-    digest: sha256:91d9f1653a4f6b57bff9124de7083195fcd845e16a815cb744c4bf64d5dd3c4e
+    digest: sha256:f93cff8ddf2e1b31c82729308503e43ba7986420c33b82c0f9057094262c9b99
