@@ -46,4 +46,7 @@ the expiry date Trivy reports the finding again and it must be re-reviewed.
 
 | ID | Component | Severity | Accepted | Expires | Reason |
 |---|---|---|---|---|---|
-| CVE-2026-85091 | `zlib1g` in `python:3.12-slim` | HIGH | 2026-11-19 | 2026-12-10 | Fixed in Debian (`deb13u1`) but not yet in the official image. HIGH, not CRITICAL. We prefer reproducible digest-pinned builds over an ad-hoc `apt-get upgrade`; Dependabot will propose the new base digest. |
+| _none_ | | | | | |
+
+Closed: CVE-2026-85091 (`zlib1g`, HIGH; accepted 2026-11-19 to 2026-12-10),
+fixed on 2026-12-24 by the rebuilt `python:3.12-slim` base image.

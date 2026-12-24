@@ -84,7 +84,7 @@ Links: [`scanner.py`](../app/scanner.py), [`abuse.py`](../app/abuse.py),
 
 | Item | Risk | Why accepted / mitigation | Revisit |
 |---|---|---|---|
-| **CVE-2026-85091** zlib1g (HIGH) in `python:3.12-slim` | known HIGH in the base image | fixed in Debian, not yet in the official image; not CRITICAL; digest-pinned builds over ad-hoc `apt upgrade`; `.trivyignore` with `exp:` | **2026-12-10**: merge Dependabot base bump, drop the ignore |
+| HIGH CVEs in the base image **without a Debian fix** | known HIGH findings (util-linux, sqlite, glibc, ...) | nothing to upgrade to; the scan uses `--ignore-unfixed`; non-root user; in Kubernetes also a read-only root FS and no capabilities | every base-image bump |
 | **DNS oracle** | "blocked" vs "could not resolve" tells a caller whether an internal name exists | useful errors for real users; no IP is returned (A5); rate limit slows probing | if the API becomes public |
 | **First resolved IP only** | no fallback if the first record is unreachable | simpler pinning; every record must be public or the request is refused | — |
 | **In-memory rate limit** | with N replicas ≈ N × limit; reset on restart | no extra dependency; fix is Redis via slowapi `storage_uri` | before real exposure |

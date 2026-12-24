@@ -38,25 +38,24 @@ and two fragments lychee cannot see; fixed in the next commit. The
 Netlify-hosted docs (kind, sigstore, kyverno, …) that time out from my home
 network are fine from GitHub's runners.
 
-## Before 2026-12-10 (the only open deadline)
+## Maintenance check 2026-12-24
 
-- zlib1g CVE-2026-85091 (HIGH) is **accepted until 2026-12-10**
-  (`.trivyignore` with `exp:`, SECURITY.md "Accepted risks"). Merge the
-  Dependabot base-image digest bump if the rebuilt image has the fix, delete
-  the ignore entry, re-pin the k8s overlay (`make k8s-pin`). Otherwise
-  re-review and extend with a reason. After the date Trivy reports it again
-  in the Security tab (SARIF), but the build gate only fails on CRITICAL, so
-  this does **not** break CI by itself: it has to be handled by hand.
-- **Check 2026-11-22: no fix yet.** `python:3.12-slim` still resolves to
-  the pinned digest `sha256:5e2bdb1b…a4fa5b` (Docker Hub: last rebuilt
-  2026-11-08, before the acceptance). No Dependabot PR open. Nothing to
-  change; re-check closer to the expiry (around 2026-12-05).
+- zlib1g CVE-2026-85091: **fixed**, exception removed (it had expired on
+  2026-12-10, two weeks before this check). The rebuilt `python:3.12-slim`
+  (`sha256:df5f432e...`) also fixes HIGH findings in zstd, openssl, glibc and
+  passwd. No HIGH/CRITICAL finding with an available fix is left.
+- Dependabot opened no PR for the rebuilt `3.12-slim` digest; it proposed
+  3.13 instead (#19). Check the digest by hand:
+  `docker buildx imagetools inspect python:3.12-slim`.
+- Applied: codeql-action 4.39.7 (#20), uvicorn 0.55.0 (#18),
+  cosign-installer 4.1.4 (#17), ruff 0.17.6 (#15).
 
 ## Other open items
 
 - `starlette.testclient` with `httpx` is deprecated (use `httpx2`); tests
   still pass.
-- Python 3.15 base image (closed Dependabot #13): revisit separately.
+- Python 3.13 base image (Dependabot #19, open) and 3.15 (closed #13): a
+  minor-version upgrade, not maintenance; decide separately.
 - Maintenance check 2026-11-22: CI and Docs links green on `main`; no open
   Dependabot PRs; 0 open code-scanning alerts. Dependabot *alerts*
   (repo Settings → Code security) are disabled; only version updates run.
